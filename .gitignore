@@ -1,0 +1,10 @@
+/target/
+/models/
+/recordings/
+/plan.md
+.env
+.env.*
+!.env.example
+*.ggml
+*.gguf
+.DS_Store

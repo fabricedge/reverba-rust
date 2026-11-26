@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*.*.*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: default features
+            features: ""
+          - name: whisper feature
+            features: "--features whisper"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install native build tools
+        if: matrix.name == 'whisper feature'
+        run: sudo apt-get update && sudo apt-get install --yes cmake build-essential
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - name: Check formatting
+        if: matrix.name == 'default features'
+        run: cargo fmt --check
+      - name: Test
+        run: cargo test --all-targets --locked ${{ matrix.features }}
